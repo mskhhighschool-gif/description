@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Սովորողի բնութագրման և գնահատման համակարգ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+        /* Login Screen */
+        #loginScreen {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #edf2f7;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #4a5568;
+            font-size: 16px;
+        }
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        .student-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .student-info div {
+            flex: 1;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .category {
+            margin-bottom: 35px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .category-title {
+            background-color: #34495e;
+            color: white;
+            padding: 12px 15px;
+            margin: 0;
+            font-size: 18px;
+        }
+        .criterion {
+            padding: 20px;
+            border-bottom: 1px solid #edf2f7;
+            background: #fff;
+        }
+        .criterion:last-child {
+            border-bottom: none;
+        }
+        .criterion-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option-box {
+            display: flex;
+            align-items: flex-start;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-box input[type="radio"] {
+            margin-top: 3px;
+            margin-right: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option-label {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #2d3748;
+            word-break: break-word;
+        }
+        .option-score {
+            font-weight: bold;
+            color: #3498db;
+            margin-right: 8px;
+        }
+        .option-box:has(input[type="radio"]:checked) {
+            background-color: #e3f2fd;
+            border-color: #3498db;
+        }
+        .option-box:has(input[type="radio"]:checked) .option-score {
+            color: #2980b9;
+        }
+        .comment-area textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .submit-btn:hover { background-color: #27ae60; }
+        
+        .archive-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        .archive-info {
+            cursor: pointer;
+            flex-grow: 1;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .archive-info span {
+            font-weight: normal;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-left: 15px;
+        }
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-btn {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f8f5;
+            border: 1px solid #a3e4d7;
+            border-radius: 8px;
+            display: none;
+        }
+        pre {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <h2 style="margin-top:0;">Մուտք Համակարգ</h2>
+    <div style="margin-bottom:15px;">
+        <label>Մուտքանուն</label>
+        <input type="text" id="username" placeholder="Մուտքագրեք մուտքանունը...">
+    </div>
+    <div style="margin-bottom:20px;">
+        <label>Նշանաբառ</label>
+        <input type="password" id="password" placeholder="Մուտքագրեք նշանաբառը...">
+    </div>
+    <button class="submit-btn" onclick="checkLogin()" style="margin:0;">Մուտք Գործել</button>
+</div>
+
+<div id="mainApp" class="container" style="display: none;">
+    <h1>Սովորողի բնութագրման և գնահատման համակարգ</h1>
+    
+    <div class="tabs">
+        <button id="tabForm" class="tab-btn active" onclick="switchTab('form')">Նոր Բնութագիր / Խմբագրում</button>
+        <button id="tabArchive" class="tab-btn" onclick="switchTab('archive')">Արխիվ (Պահպանվածներ)</button>
+    </div>
+
+    <div id="formSection">
+        <form id="evaluationForm">
+            <input type="hidden" id="editingId" value="">
+            
+            <div class="student-info">
+                <div>
+                    <label for="studentName">Սովորողի Անուն Ազգանուն</label>
+                    <input type="text" id="studentName" required placeholder="Մուտքագրեք անունը...">
+                </div>
+                <div>
+                    <label for="teacherName">Ուսուցիչ / Գնահատող</label>
+                    <input type="text" id="teacherName" required placeholder="Մուտքագրեք Ձեր անունը...">
+                </div>
+            </div>
+
+            <div class="category">
+                <h3 class="category-title">1. Ակադեմիական պահանջներ</h3>
+                <div class="criterion">
+                    <div class="criterion-name">ա. Հետազոտական հմտություններ</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="academic_research" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Չի ցուցաբերում հետաքրքրություն, դժվարանում է պարզ հարցադրումներ անել։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_research" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Միայն հուշումներով կամ օգնությամբ է կատարում պարզ հետազոտական քայլեր։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_research" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Բավարար չափով մասնակցում է աշխատանքներին, կատարում է ստանդարտ առաջադրանքները։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_research" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Ակտիվ է, ինքնուրույն գտնում է տեղեկատվություն, վերլուծում է հիմնական մասը։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_research" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Ցուցաբերում է բարձր ինքնուրույնություն, խորքային վերլուծություն և ստեղծագործական մոտեցում։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">բ. Ինտելեկտուալ (ներառյալ ինտելեկտուալ խաղեր)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="academic_intellect" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Բացարձակ չի հետաքրքրվում խաղերով/առաջադրանքներով, չի կարողանում մտնել դրանց իմաստի մեջ։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_intellect" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Թույլ է ներգրավվում, դժվարությամբ է ընկալում կանոնները, ունի դանդաղ արձագանք։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_intellect" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Մասնակցում է միջին ակտիվությամբ, կատարում է սովորական տրամաբանական քայլեր։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_intellect" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լավ է կողմնորոշվում, հեշտությամբ է ընդունում մարտահրավերները, տրամաբանում է արագ։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_intellect" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Հիանալի է ներգրավված, արագ է կողմնորոշվում, դրսևորում է թիմային խաղ և բարձր տրամաբանություն։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">գ. Տեքստի հետ աշխատանք</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="academic_text" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>
+                          
+                          
+                  Դժվարությամբ է ըմբռնում տեքստի հիմնական իմաստը։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_text" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Հասկանում է միայն պարզ նախադասությունները, դժվարանում է վերարտադրել։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_text" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Կարդում և հասկանում է ընդհանուր միտքը, կատարում է պարզ առաջադրանքներ տեքստով։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_text" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լավ վերլուծում է տեքստը, առանձնացնում է կարևոր կետերը և կարողանում է ամփոփել։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_text" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Փայլուն տիրապետում է տեքստի վերլուծությանը, քննադատաբար է մոտենում և անում ինքնուրույն եզրահանգումներ։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">դ. Խոսքի մշակույթ</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="academic_speech" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Մտքերը ձևակերպում է խիստ կաշկանդված կամ անհասկանալի, բառապաշարը աղքատիկ է։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_speech" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Խոսում է միավանկ բառերով, դժվարանում է երկար միտք արտահայտել։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_speech" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Խոսքը հասկանալի է, կառուցում է սովորական նախադասություններ, երբեմն անում է սխալներ։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_speech" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Արտահայտվում է գրագետ, հստակ, օգտագործում է հարուստ բառապաշար։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_speech" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Ունի հռետորական ձիրք, խոսքը տրամաբանված է, համոզիչ և գեղեցիկ կառուցված։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">ե. Մեդիա հմտություններ</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="academic_media" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Չի տիրապետում տարրական թվային գործիքներին, հրաժարվում է օգտագործել դրանք։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_media" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Միայն մեծ օգնությամբ է կարողանում բացել կամ օգտագործել համակարգչային ծրագրերը։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_media" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Տիրապետում է բազային գործիքներին (տեքստ մուտքագրել, համացանցից օգտվել)։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_media" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Վստահ օգտվում է տարբեր հարթակներից, պատրաստում է սահիկահանդեսներ և նյութեր։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_media" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Գերազանց տիրապետում է մեդիագործիքներին, ստեղծում է որակյալ բովանդակություն։</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3 class="category-title">2. Աշխատարանում ներգրավվածություն</h3>
+                <div class="criterion">
+                    <div class="criterion-name">ա. Ծրագրի իրականացում</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="engagement_project" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Լիովին պասիվ է, անտեսում է աշխատարանի ծրագիրն ու հանձնարարականները։</span></label>
+                        <label class="option-box"><input type="radio" name="engagement_project" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Ներգրավվում է միայն խիստ հսկողության կամ անհատական պահանջի դեպքում։</span></label>
+                        <label class="option-box"><input type="radio" name="engagement_project" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Պարտաճանաչ կատարում է իրեն տրված սովորական ծրագրային աշխատանքները։</span></label>
+                        <label class="option-box"><input type="radio" name="engagement_project" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Նախաձեռնող է, ակտիվորեն նպաստում է ծրագրի առաջընթացին։</span></label>
+                        <label class="option-box"><input type="radio" name="engagement_project" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Հանդիսանում է ծրագրի շարժիչ ուժը, առաջարկում է նորարարական գաղափարներ։</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3 class="category-title">3. Անձնային որակներ</h3>
+                <div class="criterion">
+                    <div class="criterion-name">ա. Հանդուրժողականություն</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_tolerance" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Բացարձակ անհանդուրժող է այլոց կարծիքների կամ առանձնահատկությունների հանդեպ։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_tolerance" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Դժվարությամբ է ընդունում քննադատությունը կամ տարբերվող տեսակետները։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_tolerance" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Ցուցաբերում է չեզոք հանդուրժողականություն, հարգում է հիմնական կանոնները։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_tolerance" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Ըմբռնումով է մոտենում տարակարծություններին, պատրաստ է երկխոսության։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_tolerance" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Բարձրագույն աստիճանի հարգալից է բոլորի հանդեպ, հարթում է կոնֆլիկտները։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">բ. Ագրեսիա (1 - բարձր ագրեսիվ, 5 - հանգիստ/ինքնակառավարվող)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_aggression" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Հաճախակի դրսևորում է բացահայտ ագրեսիվ վարք (խոսքային կամ ֆիզիկական)։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_aggression" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Լարված իրավիճակներում արագ բորբոքվում է, դժվարությամբ է զսպում իրեն։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_aggression" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Երբեմն դրսևորում է նյարդայնություն, բայց հիմնականում վերահսկելի է։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_aggression" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Հանգիստ է, հազվադեպ է տրվում սադրանքներին, վարվում է կոռեկտ։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_aggression" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Լիովին հավասարակշռված է, սթրեսակայուն, կոնֆլիկտները լուծում է խաղաղ ճանապարհով։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">գ. Անտարբերություն (1 - խիստ անտարբեր, 5 - սրտացավ/շահագրգիռ)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_indifference" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Լիովին անտարբեր է շրջապատի, իրադարձությունների և իր իսկ արդյունքների հանդեպ։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_indifference" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Ցուցաբերում է թույլ հետաքրքրություն միայն խիստ անհրաժեշտության դեպքում։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_indifference" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Մասնակի շահագրգռված է, ընդհանուր առմամբ մասնակից է գործընթացներին։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_indifference" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Սրտացավ է, հետաքրքրված է խմբի հաջողություններով և ակտիվորեն արձագանքում է։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_indifference" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Ունի բարձր պատասխանատվություն, նվիրված է գործին, մշտապես պատրաստ է աջակցելու։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">դ. Ապրումակցում (Էմպաթիա)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_empathy" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Չի հասկանում այլոց զգացմունքները, կարող է անտեսել կամ ծաղրել դրանք։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_empathy" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Դժվարությամբ է նկատում դիմացինի հուզական վիճակը, կենտրոնացած է իր վրա։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_empathy" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Դրսևորում է սովորական կարեկցանք, երբ իրավիճակն ակնհայտ է։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_empathy" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լավ զգում է խմբի տրամադրությունը, պատրաստակամորեն աջակցում է ընկերներին։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_empathy" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Ունի խորը էմպաթիա, նրբանկատ է, հանդիսանում է հոգեբանական հենարան խմբում։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">ե. Ինքնասպասարկում</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_selfservice" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Բացարձակ անփույթ է իր իրերի և աշխատատեղի հանդեպ։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_selfservice" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Հաճախ է մոռանում իրերը, աշխատատեղը թողնում է թափթփված։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_selfservice" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Հիմնականում հետևում է հիգիենային և իր աշխատանքային գործիքներին։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_selfservice" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Կազմակերպված է, միշտ մաքուր է պահում տարածքը, խնամքով է վերաբերվում իրերին։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_selfservice" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Օրինակելի ինքնակազմակերպում, օգնում է նաև ընդհանուր տարածքին։</span></label>
+                    </div>
+                </div>
+                <div class="criterion">
+                    <div class="criterion-name">զ. Ճամփորդական ցուցանիշներ (Ճամբարային գործունեություն)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="personal_travel" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Չի սիրում ճամփորդել, պատրաստ չէ ճամփորդության միջոցով ուսուցմանը, չի գտնում իրեն ճամբարային առօրյայում և չի հետևում կարգ ու կանոնին։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_travel" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Դժվարությամբ է ընդունում ճամբարային կենցաղը, հաճախ խուսափում է ընդհանուր աշխատանքներից և կանոններից։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_travel" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Մասնակցում է ճամփորդություններին, ընդհանուր առմամբ պահպանում է կարգապահությունը։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_travel" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Պատրաստված է ներկայանում ճամփորդությանը, հետևում է ճամբարային կարգ ու կանոնին, լավ համագործակցում է։</span></label>
+                        <label class="option-box"><input type="radio" name="personal_travel" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Սիրով է մասնակցում ճամփորդությանը, փայլուն պատրաստված է, օրինակելիորեն հետևում է կարգ ու կանոնին և հեշտությամբ ինտեգրում այլ սովորողների։</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3 class="category-title">4. Մտածողություն</h3>
+                <div class="criterion">
+                    <div class="criterion-name">Մտածողության զարգացվածություն (Քննադատական, ստեղծագործական)</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="thinking_level" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Մտածողությունը կարծրատիպային է, չի փորձում վերլուծել կամ ստեղծագործել։</span></label>
+                        <label class="option-box"><input type="radio" name="thinking_level" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Միայն հուշող հարցերի դեպքում է կարողանում տեսնել պատճառահետևանքային կապերը։</span></label>
+                        <label class="option-box"><input type="radio" name="thinking_level" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Ունի բավարար վերլուծական միտք, լուծում է ստանդարտ խնդիրները։</span></label>
+                        <label class="option-box"><input type="radio" name="thinking_level" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Ցուցաբերում է քննադատական մոտեցում, առաջարկում է ոչ ստանդարտ լուծումներ։</span></label>
+                        <label class="option-box"><input type="radio" name="thinking_level" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Ունի բացառիկ ճկուն միտք, ինքնուրույն վերլուծում է բարդ համակարգեր։</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category">
+                <h3 class="category-title">5. Հեղինակային ծրագրի ընկալում, ընդունում</h3>
+                <div class="criterion">
+                    <div class="criterion-name">Ծրագրի արժեքների և նպատակների ընդունում</div>
+                    <div class="options">
+                        <label class="option-box"><input type="radio" name="program_perception" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Մերժում է կամ ընդհանրապես չի պատկերացնում հեղինակային ծրագրի առանձնահատկությունները։</span></label>
+                        <label class="option-box"><input type="radio" name="program_perception" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Մակերեսային է պատկերացնում ծրագիրը, կատարում է պահանջները մեխանիկորեն։</span></label>
+                        <label class="option-box"><input type="radio" name="program_perception" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Ըմբռնում է հիմնական գաղափարները, փորձում է համապատասխանել դրանց։</span></label>
+                        <label class="option-box"><input type="radio" name="program_perception" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լիովին կիսում է ծրագրի արժեքները, գիտակցված է մոտենում պրոցեսին։</span></label>
+                        <label class="option-box"><input type="radio" name="program_perception" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Հանդիսանում է կրթահամալիրի/ծրագրի արժեքների կրողն ու տարածողը։</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="category" style="padding: 20px;">
+                <label for="additionalNotes"><b>Լրացուցիչ դիտարկումներ / Մեկնաբանություն</b></label>
+                <div class="comment-area"><textarea id="additionalNotes" rows="4" placeholder="Գրեք այլ մանրամասներ..."></textarea></div>
+            </div>
+
+            <button type="submit" class="submit-btn">Պահպանել և Գեներացնել</button>
+        </form>
+
+        <div id="result">
+            <h3>Արդյունք՝ Սովորողի Ամփոփ Բնութագիր</h3>
+            <pre id="evaluationText"></pre>
+            <button onclick="window.print()" class="submit-btn" style="background-color: #3498db; margin-top: 10px;">Տպել կամ Պահպանել PDF</button>
+        </div>
+    </div>
+
+    <div id="archiveSection" style="display: none;">
+        <h2>Պահպանված Բնութագրերի Արխիվ</h2>
+        <div id="archiveList"></div>
+    </div>
+</div>
+
+<script>
+    function checkLogin() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        if(u === 'Avag-dproc' && p === '2026') {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            loadArchive();
+        } else {
+            alert('Սխալ մուտքանուն կամ նշանաբառ։');
+        }
+    }
+
+    function switchTab(tab) {
+        if(tab === 'form') {
+            document.getElementById('tabForm').classList.add('active');
+            document.getElementById('tabArchive').classList.remove('active');
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('archiveSection').style.display = 'none';
+            clearForm();
+        } else {
+            document.getElementById('tabForm').classList.remove('active');
+            document.getElementById('tabArchive').classList.add('active');
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('archiveSection').style.display = 'block';
+            loadArchive();
+        }
+    }
+
+    function clearForm() {
+        document.getElementById('evaluationForm').reset();
+        document.getElementById('editingId').value = "";
+        document.getElementById('evaluationText').innerText = "";
+        document.getElementById('result').style.display = 'none';
+    }
+
+    // Բնութագրիչների խմբավորված կառուցվածքը
+    const evaluationStructure = {
+        "1. Ակադեմիական պահանջներ": ["academic_research", "academic_intellect", "academic_text", "academic_speech", "academic_media"],
+        "2. Աշխատարանում ներգրավվածություն": ["engagement_project"],
+        "3. Անձնային որակներ": ["personal_tolerance", "personal_aggression", "personal_indifference", "personal_empathy", "personal_selfservice", "personal_travel"],
+        "4. Մտածողություն": ["thinking_level"],
+        "5. Հեղինակային ծրագրի ընկալում": ["program_perception"]
+    };
+
+    document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const student = document.getElementById('studentName').value;
+        const teacher = document.getElementById('teacherName').value;
+        const notes = document.getElementById('additionalNotes').value;
+        const editingId = document.getElementById('editingId').value;
+        
+        let scores = {};
+        for (let cat in evaluationStructure) {
+            evaluationStructure[cat].forEach(k => {
+                scores[k] = document.querySelector(`input[name="${k}"]:checked`).value;
+            });
+        }
+
+        let archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+
+        if(editingId) {
+            const index = archive.findIndex(item => item.id == editingId);
+            if(index !== -1) {
+                archive[index].student = student;
+                archive[index].teacher = teacher;
+                archive[index].notes = notes;
+                archive[index].scores = scores;
+                archive[index].date = new Date().toLocaleDateString('hy-AM');
+            }
+        } else {
+            const newItem = {
+                id: Date.now(),
+                student: student,
+                teacher: teacher,
+                notes: notes,
+                scores: scores,
+                date: new Date().toLocaleDateString('hy-AM')
+            };
+            archive.push(newItem);
+        }
+
+        localStorage.setItem('studentArchive', JSON.stringify(archive));
+        alert('Տվյալները հաջողությամբ պահպանվեցին արխիվում։');
+        
+        showTextReport(student, teacher, notes, scores);
+    });
+
+    function showTextReport(student, teacher, notes, scores) {
+        const criteriaNames = {
+            academic_research: "Հետազոտական հմտություններ", academic_intellect: "Ինտելեկտուալ (խաղեր)",
+            academic_text: "Տեքստի հետ աշխատանք", academic_speech: "Խոսքի մշակույթ",
+            academic_media: "Մեդիա հմտություններ", engagement_project: "Ծրագրի իրականացում աշխատարանում",
+            personal_tolerance: "Հանդուրժողականություն", personal_aggression: "Ագրեսիայի մակարդակ",
+            personal_indifference: "Անտարբերություն (սրտացավություն)", personal_empathy: "Ապրումակցում (Էմպաթիա)",
+            personal_selfservice: "Ինքնասպասարկում", personal_travel: "Ճամփորդական ցուցանիշներ",
+            thinking_level: "Մտածողություն", program_perception: "Հեղինակային ծրագրի ընկալում"
+        };
+
+        let reportText = `ՍՈՎՈՐՈՂԻ ԲՆՈՒԹԱԳԻՐ\n=======================================\n`;
+        reportText += `Սովորող՝ ${student}\nԳնահատող ուսուցիչ՝ ${teacher}\nԱմսաթիվ՝ ${new Date().toLocaleDateString('hy-AM')}\n=======================================\n\n`;
+        
+        let totalAllScores = 0;
+        let totalCriteriaCount = 0;
+        let categoryAveragesText = `---------------------------------------\nՅՈՒՐԱՔԱՆՉՅՈՒՐ ԲՆՈՒԹԱԳՐԻՉԻ ՄԻՋԻՆ ԲԱԼԵՐԸ (ՎԱՐԿԱՆԻՇՆԵՐ)\n---------------------------------------\n`;
+
+        for (let category in evaluationStructure) {
+            let categorySum = 0;
+            let keysInCat = evaluationStructure[category];
+            
+            reportText += `--- ${category} ---\n`;
+            
+            keysInCat.forEach(k => {
+                let sc = parseInt(scores[k]);
+                categorySum += sc;
+                totalAllScores += sc;
+                totalCriteriaCount++;
+                
+                let radioBtn = document.querySelector(`input[name="${k}"][value="${sc}"]`);
+                let labelTxt = radioBtn.closest('.option-box').querySelector('.option-label').innerText.replace(`[${sc} Բալ]`, '').trim();
+                reportText += `• ${criteriaNames[k]}։ ${sc}/5 Բալ\n  Նկարագիր՝ ${labelTxt}\n\n`;
+            });
+            
+            let catAverage = (categorySum / keysInCat.length).toFixed(1);
+            categoryAveragesText += `• ${category}։ ${catAverage} / 5 Բալ\n`;
+            reportText += `> Բնութագրիչի միջին գնահատականը՝ ${catAverage} / 5 Բալ\n\n`;
+        }
+        
+        let totalAverageRating = (totalAllScores / totalCriteriaCount).toFixed(1);
+        
+        reportText += `=======================================\n`;
+        reportText += categoryAveragesText;
+        reportText += `=======================================\n`;
+        reportText += `ԸՆԴՀԱՆՈՒՐ ՎԱՐԿԱՆԻՇ (Բոլոր բնութագրիչների միջինը)՝ ${totalAverageRating} / 5 Բալ\n`;
+        reportText += `=======================================\n`;
+        
+        if(notes.trim()) reportText += `Լրացուցիչ նշումներ՝ ${notes}\n`;
+
+        document.getElementById('evaluationText').innerText = reportText;
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function loadArchive() {
+        const archiveList = document.getElementById('archiveList');
+        archiveList.innerHTML = "";
+        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+
+        if(archive.length === 0) {
+            archiveList.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>Արխիվը դեռ դատարկ է։</p>";
+            return;
+        }
+
+        archive.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'archive-item';
+            div.innerHTML = `
+                <div class="archive-info" onclick="viewArchiveItem(${item.id})">
+                    ${item.student} <span>(Ամսաթիվ՝ ${item.date})</span>
+                </div>
+                <div class="action-btns">
+                    <button class="edit-btn" onclick="editArchiveItem(${item.id})">Խմբագրել</button>
+                    <button class="delete-btn" onclick="deleteArchiveItem(${item.id})">Ջնջել</button>
+                </div>
+            `;
+            archiveList.appendChild(div);
+        });
+    }
+
+    function viewArchiveItem(id) {
+        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+        const item = archive.find(i => i.id == id);
+        if(item) {
+            document.getElementById('tabForm').classList.add('active');
+            document.getElementById('tabArchive').classList.remove('active');
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('archiveSection').style.display = 'none';
+            
+            showTextReport(item.student, item.teacher, item.notes, item.scores);
+        }
+    }
+
+    function editArchiveItem(id) {
+        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+        const item = archive.find(i => i.id == id);
+        if(item) {
+            document.getElementById('tabForm').classList.add('active');
+            document.getElementById('tabArchive').classList.remove('active');
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('archiveSection').style.display = 'none';
+
+            document.getElementById('editingId').value = item.id;
+            document.getElementById('studentName').value = item.student;
+            document.getElementById('teacherName').value = item.teacher;
+            document.getElementById('additionalNotes').value = item.notes;
+            
+            for(let k in item.scores) {
+                document.querySelector(`input[name="${k}"][value="${item.scores[k]}"]`).checked = true;
+            }
+            document.getElementById('result').style.display = 'none';
+        }
+    }
+
+    function deleteArchiveItem(id) {
+        const firstConfirm = confirm("Վստա՞հ եք, որ ցանկանում եք ջնջել այս սովորողի տվյալները։");
+        if(firstConfirm) {
+            const pass = prompt("Ջնջումը հաստատելու համար կրկին ներկայացրեք նշանաբառը (2026)՝");
+            if(pass === '2026') {
+                let archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+                archive = archive.filter(item => item.id != id);
+                localStorage.setItem('studentArchive', JSON.stringify(archive));
+                alert('Տվյալները հաջողությամբ ջնջվեցին։');
+                loadArchive();
+            } else if (pass !== null) {
+                alert('Սխալ նշանաբառ։ Ջնջումը չեղարկվեց։');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
