@@ -294,10 +294,7 @@
                 <div class="criterion">
                     <div class="criterion-name">գ. Տեքստի հետ աշխատանք</div>
                     <div class="options">
-                        <label class="option-box"><input type="radio" name="academic_text" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>
-                          
-                          
-                  Դժվարությամբ է ըմբռնում տեքստի հիմնական իմաստը։</span></label>
+                        <label class="option-box"><input type="radio" name="academic_text" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Դժվարությամբ է ըմբռնում տեքստի հիմնական իմաստը։</span></label>
                         <label class="option-box"><input type="radio" name="academic_text" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Հասկանում է միայն պարզ նախադասությունները, դժվարանում է վերարտադրել։</span></label>
                         <label class="option-box"><input type="radio" name="academic_text" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Կարդում և հասկանում է ընդհանուր միտքը, կատարում է պարզ առաջադրանքներ տեքստով։</span></label>
                         <label class="option-box"><input type="radio" name="academic_text" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լավ վերլուծում է տեքստը, առանձնացնում է կարևոր կետերը և կարողանում է ամփոփել։</span></label>
@@ -425,7 +422,7 @@
                     <div class="options">
                         <label class="option-box"><input type="radio" name="program_perception" value="1" required><span class="option-label"><span class="option-score">[1 Բալ]</span>Մերժում է կամ ընդհանրապես չի պատկերացնում հեղինակային ծրագրի առանձնահատկությունները։</span></label>
                         <label class="option-box"><input type="radio" name="program_perception" value="2"><span class="option-label"><span class="option-score">[2 Բալ]</span>Մակերեսային է պատկերացնում ծրագիրը, կատարում է պահանջները մեխանիկորեն։</span></label>
-                        <label class="option-box"><input type="radio" name="program_perception" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Ըմբռնում է հիմնական գաղափարները, փորձում է համապատասխանել դրանց։</span></label>
+                        <label class="option-box"><input type="radio" name="program_perception" value="3"><span class="option-label"><span class="option-score">[3 Բալ]</span>Ըմբռնում է հիմնական գաղափարները, փորձում է համապատասխել դրանց։</span></label>
                         <label class="option-box"><input type="radio" name="program_perception" value="4"><span class="option-label"><span class="option-score">[4 Բալ]</span>Լիովին կիսում է ծրագրի արժեքները, գիտակցված է մոտենում պրոցեսին։</span></label>
                         <label class="option-box"><input type="radio" name="program_perception" value="5"><span class="option-label"><span class="option-score">[5 Բալ]</span>Հանդիսանում է կրթահամալիրի/ծրագրի արժեքների կրողն ու տարածողը։</span></label>
                     </div>
@@ -454,6 +451,11 @@
 </div>
 
 <script>
+    // Ձեր անձնական Firebase Realtime Database հասցեն
+    const FIREBASE_URL = "https://avag-dproc-default-rtdb.firebaseio.com"; 
+
+    let cachedArchive = {};
+
     function checkLogin() {
         const u = document.getElementById('username').value;
         const p = document.getElementById('password').value;
@@ -489,7 +491,6 @@
         document.getElementById('result').style.display = 'none';
     }
 
-    // Բնութագրիչների խմբավորված կառուցվածքը
     const evaluationStructure = {
         "1. Ակադեմիական պահանջներ": ["academic_research", "academic_intellect", "academic_text", "academic_speech", "academic_media"],
         "2. Աշխատարանում ներգրավվածություն": ["engagement_project"],
@@ -500,7 +501,7 @@
 
     document.getElementById('evaluationForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        
+
         const student = document.getElementById('studentName').value;
         const teacher = document.getElementById('teacherName').value;
         const notes = document.getElementById('additionalNotes').value;
@@ -513,33 +514,36 @@
             });
         }
 
-        let archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+        const dataItem = {
+            student: student,
+            teacher: teacher,
+            notes: notes,
+            scores: scores,
+            date: new Date().toLocaleDateString('hy-AM')
+        };
+
+        let url = `${FIREBASE_URL}/archive.json`;
+        let method = 'POST';
 
         if(editingId) {
-            const index = archive.findIndex(item => item.id == editingId);
-            if(index !== -1) {
-                archive[index].student = student;
-                archive[index].teacher = teacher;
-                archive[index].notes = notes;
-                archive[index].scores = scores;
-                archive[index].date = new Date().toLocaleDateString('hy-AM');
-            }
-        } else {
-            const newItem = {
-                id: Date.now(),
-                student: student,
-                teacher: teacher,
-                notes: notes,
-                scores: scores,
-                date: new Date().toLocaleDateString('hy-AM')
-            };
-            archive.push(newItem);
+            url = `${FIREBASE_URL}/archive/${editingId}.json`;
+            method = 'PUT';
         }
 
-        localStorage.setItem('studentArchive', JSON.stringify(archive));
-        alert('Տվյալները հաջողությամբ պահպանվեցին արխիվում։');
-        
-        showTextReport(student, teacher, notes, scores);
+        fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dataItem)
+        })
+        .then(res => res.json())
+        .then(() => {
+            alert('Տվյալները հաջողությամբ պահպանվեցին ընդհանուր սերվերում (Firebase)։');
+            showTextReport(student, teacher, notes, scores);
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Սխալ՝ տվյալները սերվեր ուղարկելիս։');
+        });
     });
 
     function showTextReport(student, teacher, notes, scores) {
@@ -599,33 +603,43 @@
 
     function loadArchive() {
         const archiveList = document.getElementById('archiveList');
-        archiveList.innerHTML = "";
-        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+        archiveList.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>Բեռնվում է ընդհանուր արխիվը...</p>";
 
-        if(archive.length === 0) {
-            archiveList.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>Արխիվը դեռ դատարկ է։</p>";
-            return;
-        }
+        fetch(`${FIREBASE_URL}/archive.json`)
+        .then(res => res.json())
+        .then(data => {
+            archiveList.innerHTML = "";
+            cachedArchive = data || {};
 
-        archive.forEach(item => {
-            const div = document.createElement('div');
-            div.className = 'archive-item';
-            div.innerHTML = `
-                <div class="archive-info" onclick="viewArchiveItem(${item.id})">
-                    ${item.student} <span>(Ամսաթիվ՝ ${item.date})</span>
-                </div>
-                <div class="action-btns">
-                    <button class="edit-btn" onclick="editArchiveItem(${item.id})">Խմբագրել</button>
-                    <button class="delete-btn" onclick="deleteArchiveItem(${item.id})">Ջնջել</button>
-                </div>
-            `;
-            archiveList.appendChild(div);
+            if(Object.keys(cachedArchive).length === 0) {
+                archiveList.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>Արխիվը դեռ դատարկ է։</p>";
+                return;
+            }
+
+            for(let key in cachedArchive) {
+                const item = cachedArchive[key];
+                const div = document.createElement('div');
+                div.className = 'archive-item';
+                div.innerHTML = `
+                    <div class="archive-info" onclick="viewArchiveItem('${key}')">
+                        ${item.student} <span>(Ուսուցիչ՝ ${item.teacher} | Ամսաթիվ՝ ${item.date})</span>
+                    </div>
+                    <div class="action-btns">
+                        <button class="edit-btn" onclick="editArchiveItem('${key}')">Խմբագրել</button>
+                        <button class="delete-btn" onclick="deleteArchiveItem('${key}')">Ջնջել</button>
+                    </div>
+                `;
+                archiveList.appendChild(div);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            archiveList.innerHTML = "<p style='text-align:center; color:#e74c3c;'>Սխալ՝ արխիվը հնարավոր չեղավ բեռնել։</p>";
         });
     }
 
     function viewArchiveItem(id) {
-        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
-        const item = archive.find(i => i.id == id);
+        const item = cachedArchive[id];
         if(item) {
             document.getElementById('tabForm').classList.add('active');
             document.getElementById('tabArchive').classList.remove('active');
@@ -637,41 +651,85 @@
     }
 
     function editArchiveItem(id) {
-        const archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
-        const item = archive.find(i => i.id == id);
+        const item = cachedArchive[id];
         if(item) {
             document.getElementById('tabForm').classList.add('active');
             document.getElementById('tabArchive').classList.remove('active');
             document.getElementById('formSection').style.display = 'block';
             document.getElementById('archiveSection').style.display = 'none';
 
-            document.getElementById('editingId').value = item.id;
+            document.getElementById('editingId').value = id;
             document.getElementById('studentName').value = item.student;
             document.getElementById('teacherName').value = item.teacher;
             document.getElementById('additionalNotes').value = item.notes;
             
             for(let k in item.scores) {
-                document.querySelector(`input[name="${k}"][value="${item.scores[k]}"]`).checked = true;
+                let radio = document.querySelector(`input[name="${k}"][value="${item.scores[k]}"]`);
+                if(radio) radio.checked = true;
             }
             document.getElementById('result').style.display = 'none';
         }
     }
 
     function deleteArchiveItem(id) {
-        const firstConfirm = confirm("Վստա՞հ եք, որ ցանկանում եք ջնջել այս սովորողի տվյալները։");
+        const firstConfirm = confirm("Վստա՞հ եք, որ ցանկանում եք ջնջել այս սովորողի տվյալները բոլորի համար։");
         if(firstConfirm) {
             const pass = prompt("Ջնջումը հաստատելու համար կրկին ներկայացրեք նշանաբառը (2026)՝");
             if(pass === '2026') {
-                let archive = JSON.parse(localStorage.getItem('studentArchive')) || [];
-                archive = archive.filter(item => item.id != id);
-                localStorage.setItem('studentArchive', JSON.stringify(archive));
-                alert('Տվյալները հաջողությամբ ջնջվեցին։');
-                loadArchive();
+                fetch(`${FIREBASE_URL}/archive/${id}.json`, {
+                    method: 'DELETE'
+                })
+                .then(() => {
+                    alert('Տվյալները հաջողությամբ ջնջվեցին սերվերից։');
+                    loadArchive();
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Չհաջողվեց ջնջել տվյալները։');
+                });
             } else if (pass !== null) {
                 alert('Սխալ նշանաբառ։ Ջնջումը չեղարկվեց։');
             }
         }
     }
+
+    // --- ԱՎՏՈՄԱՏ ՓՈԽԱՆՑՄԱՆ ՖՈՒՆԿՑԻԱ (MIGRATION) ---
+    function migrateOldDataToFirebase() {
+        const oldArchive = JSON.parse(localStorage.getItem('studentArchive')) || [];
+        
+        if (oldArchive.length > 0) {
+            console.log("Գտնվել են հին տվյալներ, տեղափոխվում են Firebase...");
+            
+            let promises = [];
+            
+            oldArchive.forEach(item => {
+                let p = fetch(`${FIREBASE_URL}/archive.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student: item.student,
+                        teacher: item.teacher,
+                        notes: item.notes,
+                        scores: item.scores,
+                        date: item.date || new Date().toLocaleDateString('hy-AM')
+                    })
+                });
+                promises.push(p);
+            });
+            
+            Promise.all(promises)
+            .then(() => {
+                localStorage.removeItem('studentArchive');
+                alert("Ձեր համակարգչում պահպանված հին տվյալները ավտոմատ կերպով տեղափոխվեցին ընդհանուր սերվեր։");
+                if(document.getElementById('archiveSection').style.display === 'block') {
+                    loadArchive();
+                }
+            })
+            .catch(err => console.error("Հին տվյալների տեղափոխման սխալ՝", err));
+        }
+    }
+
+    setTimeout(migrateOldDataToFirebase, 2000);
 </script>
 
 </body>
